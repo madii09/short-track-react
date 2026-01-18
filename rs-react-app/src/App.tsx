@@ -28,20 +28,24 @@ export default class App extends Component<Props, State> {
     this.fetchData();
   }
 
+  setError = (message: string) => {
+    this.setState({ results: [], loading: false, error: message });
+  };
+  saveSearchTerm = (term: string) => localStorage.setItem('searchTerm', term);
+
   fetchData = async (): Promise<void> => {
     const { searchTerm } = this.state;
-
     this.setState({ loading: true, error: null });
 
     try {
       const results = await fetchCharacters(searchTerm);
-      this.setState({ results, loading: false });
-    } catch (error) {
-      console.error(error);
-      this.setState({
-        loading: false,
-        error: 'Failed to load data. Please try again.',
-      });
+      if (results.length === 0) {
+        this.setError(`No results found for '${searchTerm}'`);
+      } else {
+        this.setState({ results, loading: false, error: null });
+      }
+    } catch {
+      this.setError('Failed to load data. Please try again.');
     }
   };
 
@@ -51,10 +55,8 @@ export default class App extends Component<Props, State> {
 
   handleSearch = (): void => {
     const trimmed = this.state.searchTerm.trim();
-    const saved = localStorage.getItem('searchTerm') || '';
-
-    if (trimmed === saved) return;
-
+    const lastSearch = localStorage.getItem('searchTerm') || '';
+    if (trimmed === lastSearch) return;
     localStorage.setItem('searchTerm', trimmed);
     this.setState({ searchTerm: trimmed }, this.fetchData);
   };
@@ -71,31 +73,37 @@ export default class App extends Component<Props, State> {
     const { searchTerm, results, loading, error } = this.state;
 
     return (
-      <div className="flex flex-col h-screen">
-        <header className="fixed top-0 left-0 w-full bg-gray-100 border-b p-4 z-10 shadow">
-          <SearchBar
-            searchTerm={searchTerm}
-            onSearchTermChange={this.handleSearchTermChange}
-            onSearch={this.handleSearch}
-          />
+      <div className="flex flex-col min-h-screen bg-linear-to-br from-gray-900 via-gray-800 to-black text-gray-100">
+        <header className="fixed top-0 left-0 w-full bg-gray-900/90 backdrop-blur  p-4 z-10 shadow-lg">
+          <div className="max-w-6xl mx-auto">
+            <SearchBar
+              searchTerm={searchTerm}
+              onSearchTermChange={this.handleSearchTermChange}
+              onSearch={this.handleSearch}
+            />
+          </div>
         </header>
-        <main className="flex-1 overflow-y-auto pt-24 pb-20 p-4 bg-gray-50">
-          {loading && <Spinner />}
 
-          {error ? (
-            <div className="text-red-600 text-center">{error}</div>
-          ) : (
-            <CardList items={results} />
-          )}
+        <main className="flex-1 overflow-y-auto pt-28 pb-24 px-4">
+          <div className="max-w-6xl mx-auto">
+            {loading && <Spinner />}
+
+            {error ? (
+              <div className="text-red-400 text-center font-medium">
+                {error}
+              </div>
+            ) : (
+              <CardList items={results} />
+            )}
+          </div>
         </main>
-        <footer className="fixed bottom-0 left-0 w-full bg-gray-100 border-t p-4 flex justify-center shadow">
-          <button
-            onClick={this.triggerError}
-            className="bg-amber-900 text-white px-6 py-2 rounded hover:bg-amber-700 transition"
-          >
-            Test Error
-          </button>
-        </footer>
+
+        <button
+          onClick={this.triggerError}
+          className="fixed bottom-6 right-6 bg-cyan-700 hover:bg-cyan-600 text-white px-5 py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-50 cursor-pointer"
+        >
+          Test Error
+        </button>
       </div>
     );
   }

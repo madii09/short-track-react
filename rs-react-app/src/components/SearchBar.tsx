@@ -13,20 +13,25 @@ export class SearchBar extends Component<Props> {
 
   render(): React.ReactNode {
     return (
-      <div className="p-4 flex gap-2 items-center justify-center bg-gray-100">
+      <div className="flex gap-3 items-center justify-center p-4 fixed top-0 left-0 w-full z-20 bg-linear-to-r from-gray-900 via-gray-800 to-gray-900 border-b border-gray-700 shadow">
         <input
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') this.props.onSearch();
-          }}
           type="text"
           value={this.props.searchTerm}
           onChange={this.handleChange}
-          className="border rounded px-3 py-1 w-64"
-          placeholder="Search ..."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') this.props.onSearch();
+          }}
+          placeholder="Search characters..."
+          className="
+      w-64 sm:w-80 px-4 py-2 rounded-lg
+      bg-gray-700 text-gray-100 placeholder-gray-400
+      border border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500
+      outline-none transition-all duration-300"
         />
+
         <button
           onClick={this.props.onSearch}
-          className="bg-blue-500 text-white px-4 py-1 rounded cursor-pointer"
+          className="bg-cyan-700 hover:bg-cyan-600 text-white px-5 py-2 rounded-lg shadow hover:shadow-md transition-all duration-300 cursor-pointer"
         >
           Search
         </button>
