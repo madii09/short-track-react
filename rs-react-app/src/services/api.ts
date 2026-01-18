@@ -9,6 +9,10 @@ export async function fetchCharacters(search = ''): Promise<CharacterItem[]> {
 
   const res = await fetch(url);
 
+  if (res.status === 404) {
+    return [];
+  }
+
   if (!res.ok) {
     throw new Error('Failed to fetch characters');
   }
