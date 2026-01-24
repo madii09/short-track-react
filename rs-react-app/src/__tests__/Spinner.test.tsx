@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, test, expect } from 'vitest';
-import { Spinner } from './Spinner';
+import { Spinner } from '../components/Spinner';
 
 describe('Spinner', () => {
   test('renders loading spinner', () => {

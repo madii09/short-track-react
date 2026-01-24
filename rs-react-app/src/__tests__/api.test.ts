@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
-import { fetchCharacters } from './api';
+import { fetchCharacters } from '../services/api';
+import { mockFetchSuccess, mockFetchFailure } from '../test-utils/mocks';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -7,21 +8,15 @@ afterEach(() => {
 
 describe('fetchCharacters', () => {
   test('returns mapped characters on success', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        results: [
-          {
-            id: 1,
-            name: 'Rick Sanchez',
-            gender: 'Male',
-            species: 'Human',
-            image: 'rick.png',
-          },
-        ],
-      }),
-    } as Response);
+    mockFetchSuccess([
+      {
+        id: 1,
+        name: 'Rick Sanchez',
+        gender: 'Male',
+        species: 'Human',
+        image: 'rick.png',
+      },
+    ]);
 
     const result = await fetchCharacters('rick');
 
@@ -37,10 +32,7 @@ describe('fetchCharacters', () => {
   });
 
   test('returns empty array on 404 response', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: false,
-      status: 404,
-    } as Response);
+    mockFetchFailure(404);
 
     const result = await fetchCharacters('unknown');
 
@@ -48,10 +40,7 @@ describe('fetchCharacters', () => {
   });
 
   test('throws error on non-404 failure', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-    } as Response);
+    mockFetchFailure(500);
 
     await expect(fetchCharacters()).rejects.toThrow(
       'Failed to fetch characters'

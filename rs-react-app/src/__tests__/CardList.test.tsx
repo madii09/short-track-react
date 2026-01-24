@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, test, expect } from 'vitest';
-import { CardList } from './CardList';
+import { CardList } from '../components/CardList';
 import type { CharacterItem } from '../types/types';
 
 const mockItems: CharacterItem[] = [
