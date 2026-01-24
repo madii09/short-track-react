@@ -14,12 +14,7 @@ export class CardList extends Component<Props> {
         {items.map((item) => (
           <div
             key={item.id}
-            className="
-        group
-        bg-gray-800 border border-gray-700 rounded-xl overflow-hidden
-        shadow-md
-        transform transition-all duration-300 ease-out
-        hover:-translate-y-2 hover:shadow-xl hover:border-gray-500 cursor-pointer"
+            className="group bg-gray-800 border border-gray-700 rounded-xl overflow-hidden shadow-md transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-xl hover:border-gray-500 cursor-pointer"
           >
             <div className="relative h-64 overflow-hidden">
               <img
