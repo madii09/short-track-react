@@ -2,15 +2,18 @@ import { type ApiResponse, type CharacterItem } from '../types/types';
 
 const BASE_URL = 'https://rickandmortyapi.com/api/character';
 
-export async function fetchCharacters(search = ''): Promise<CharacterItem[]> {
+export async function fetchCharacters(
+  search = '',
+  page = 1
+): Promise<{ items: CharacterItem[]; totalPages: number }> {
   const url = search
-    ? `${BASE_URL}/?name=${encodeURIComponent(search)}`
-    : BASE_URL;
+    ? `${BASE_URL}/?name=${encodeURIComponent(search)}&page=${page}`
+    : `${BASE_URL}/?page=${page}`;
 
   const res = await fetch(url);
 
   if (res.status === 404) {
-    return [];
+    return { items: [], totalPages: 1 };
   }
 
   if (!res.ok) {
@@ -19,11 +22,14 @@ export async function fetchCharacters(search = ''): Promise<CharacterItem[]> {
 
   const data: ApiResponse = await res.json();
 
-  return data.results.map((c) => ({
-    id: c.id,
-    name: c.name,
-    gender: c.gender,
-    species: c.species,
-    image: c.image,
-  }));
+  return {
+    items: data.results.map((c) => ({
+      id: c.id,
+      name: c.name,
+      gender: c.gender,
+      species: c.species,
+      image: c.image,
+    })),
+    totalPages: data.info.pages,
+  };
 }
