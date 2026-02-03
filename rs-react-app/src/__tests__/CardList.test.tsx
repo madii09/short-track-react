@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { CardList } from '../components/CardList';
 import type { CharacterItem } from '../types/types';
+import { fireEvent } from '@testing-library/react';
 
 const mockItems: CharacterItem[] = [
   {
@@ -50,5 +51,15 @@ describe('CardList', () => {
     render(<CardList items={[]} />);
 
     expect(screen.queryAllByRole('img')).toHaveLength(0);
+  });
+  test('calls onSelectItem when card is clicked', () => {
+    const onSelectItem = vi.fn();
+
+    render(<CardList items={mockItems} onSelectItem={onSelectItem} />);
+
+    fireEvent.click(screen.getByText('Rick Sanchez'));
+
+    expect(onSelectItem).toHaveBeenCalledOnce();
+    expect(onSelectItem).toHaveBeenCalledWith(1);
   });
 });

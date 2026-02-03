@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SearchBar } from '../components/SearchBar';
+import { MemoryRouter } from 'react-router-dom';
 
 describe('SearchBar', () => {
   const setup = () => {
@@ -8,11 +9,13 @@ describe('SearchBar', () => {
     const onSearch = vi.fn();
 
     render(
-      <SearchBar
-        searchTerm=""
-        onSearchTermChange={onSearchTermChange}
-        onSearch={onSearch}
-      />
+      <MemoryRouter>
+        <SearchBar
+          searchTerm=""
+          onSearchTermChange={onSearchTermChange}
+          onSearch={onSearch}
+        />
+      </MemoryRouter>
     );
 
     const input = screen.getByPlaceholderText(
@@ -31,25 +34,25 @@ describe('SearchBar', () => {
 
   it('renders input with provided value', () => {
     render(
-      <SearchBar
-        searchTerm="Rick"
-        onSearchTermChange={vi.fn()}
-        onSearch={vi.fn()}
-      />
+      <MemoryRouter>
+        <SearchBar
+          searchTerm="Rick"
+          onSearchTermChange={vi.fn()}
+          onSearch={vi.fn()}
+        />
+      </MemoryRouter>
     );
 
-    const input = screen.getByDisplayValue('Rick');
+    const input = screen.getByDisplayValue('Rick') as HTMLInputElement;
     expect(input).toBeInTheDocument();
   });
 
   it('calls onSearchTermChange when typing', () => {
     const { input, onSearchTermChange } = setup();
 
-    fireEvent.change(input, {
-      target: { value: 'Morty' },
-    });
+    fireEvent.change(input, { target: { value: 'Morty' } });
 
-    expect(onSearchTermChange).toHaveBeenCalledOnce();
+    expect(onSearchTermChange).toHaveBeenCalledTimes(1);
     expect(onSearchTermChange).toHaveBeenCalledWith('Morty');
   });
 
@@ -58,28 +61,21 @@ describe('SearchBar', () => {
 
     fireEvent.click(button);
 
-    expect(onSearch).toHaveBeenCalledOnce();
+    expect(onSearch).toHaveBeenCalledTimes(1);
   });
 
   it('calls onSearch when Enter key is pressed', () => {
     const { input, onSearch } = setup();
 
-    fireEvent.keyDown(input, {
-      key: 'Enter',
-      code: 'Enter',
-      charCode: 13,
-    });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-    expect(onSearch).toHaveBeenCalledOnce();
+    expect(onSearch).toHaveBeenCalledTimes(1);
   });
+
   it('does not call onSearch when a non-Enter key is pressed', () => {
     const { input, onSearch } = setup();
 
-    fireEvent.keyDown(input, {
-      key: 'a',
-      code: 'KeyA',
-      charCode: 65,
-    });
+    fireEvent.keyDown(input, { key: 'a', code: 'KeyA' });
 
     expect(onSearch).not.toHaveBeenCalled();
   });
