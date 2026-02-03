@@ -23,3 +23,9 @@ export interface CharacterItem {
   species: string;
   image: string;
 }
+
+export interface CharacterDetails extends CharacterItem {
+  status: string;
+  origin: { name: string };
+  location: { name: string };
+}

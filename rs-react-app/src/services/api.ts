@@ -1,4 +1,8 @@
-import { type ApiResponse, type CharacterItem } from '../types/types';
+import type {
+  ApiResponse,
+  CharacterDetails,
+  CharacterItem,
+} from '../types/types';
 
 const BASE_URL = 'https://rickandmortyapi.com/api/character';
 
@@ -32,4 +36,16 @@ export async function fetchCharacters(
     })),
     totalPages: data.info.pages,
   };
+}
+
+export async function fetchCharacterById(
+  id: string
+): Promise<CharacterDetails> {
+  const res = await fetch(`${BASE_URL}/${id}`);
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch character');
+  }
+
+  return res.json();
 }
