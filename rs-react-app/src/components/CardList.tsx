@@ -1,41 +1,69 @@
 import { type CharacterItem } from '../types/types';
+import { useThemeClasses } from '../utils/theme';
 
 interface Props {
   items: CharacterItem[];
-  onSelectItem?: (id: number) => void;
+  selectedItems?: CharacterItem[];
+  onCardClick?: (id: number) => void;
+  onSelectItem?: (item: CharacterItem) => void;
 }
 
-export function CardList({ items, onSelectItem }: Props) {
+export function CardList({
+  items,
+  selectedItems = [],
+  onCardClick,
+  onSelectItem,
+}: Props) {
+  const classes = useThemeClasses();
+
   return (
     <div className="grid gap-6 mt-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((item) => (
-        <div
-          key={item.id}
-          onClick={() => onSelectItem?.(item.id)}
-          className="group bg-gray-800 border border-gray-700 rounded-xl overflow-hidden shadow-md transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-xl hover:border-gray-500 cursor-pointer"
-        >
-          <div className="relative h-64 overflow-hidden">
-            <img
-              src={item.image}
-              alt={item.name}
-              className="
-                h-full w-full object-cover
-                transition-transform duration-500
-                group-hover:scale-105
-              "
-            />
-            <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition" />
-          </div>
+      {items.map((item) => {
+        const isSelected = selectedItems.some((i) => i.id === item.id);
 
-          <div className="p-4 bg-gray-800">
-            <h3 className="font-semibold text-lg text-gray-100 truncate">
-              {item.name}
-            </h3>
-            <p className="text-sm text-gray-400">Gender: {item.gender}</p>
-            <p className="text-sm text-gray-400">Species: {item.species}</p>
+        return (
+          <div
+            key={item.id}
+            onClick={() => onCardClick?.(item.id)}
+            className={`group ${classes.card.bg} border rounded-xl overflow-hidden shadow-md transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-xl ${classes.card.hoverBorder} cursor-pointer relative`}
+          >
+            <div className="absolute top-2 left-2 z-10">
+              <input
+                type="checkbox"
+                checked={isSelected}
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => onSelectItem?.(item)}
+                className="w-4 h-4 cursor-pointer border border-gray-400 rounded opacity-70 hover:opacity-100 accent-cyan-600"
+              />
+            </div>
+
+            <div className="relative h-64 overflow-hidden">
+              <img
+                src={item.image}
+                alt={item.name}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                className={`absolute inset-0 transition ${classes.card.overlayHover} group-hover:${classes.card.overlayHover}`}
+              />
+            </div>
+
+            <div className={`p-4 ${classes.card.bodyBg}`}>
+              <h3
+                className={`font-semibold text-lg truncate ${classes.card.textPrimary}`}
+              >
+                {item.name}
+              </h3>
+              <p className={`text-sm ${classes.card.textSecondary}`}>
+                Gender: {item.gender}
+              </p>
+              <p className={`text-sm ${classes.card.textSecondary}`}>
+                Species: {item.species}
+              </p>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
