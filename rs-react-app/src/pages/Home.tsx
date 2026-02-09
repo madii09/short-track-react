@@ -1,11 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useNavigate, useSearchParams } from 'react-router-dom';
-import { SearchBar } from '../components/SearchBar';
 import { CardList } from '../components/CardList';
 import { Spinner } from '../components/Spinner';
 import { fetchCharacters } from '../services/api';
 import { type CharacterItem } from '../types/types';
 import { useLocalStorage } from '../hook/useLocalStorage';
+import { Header } from '../components/Header';
+import { useThemeClasses } from '../utils/theme';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState } from '../app/store';
+import { addItem, removeItem } from '../redux/selectedItems';
+import { SelectedItemsFlyout } from '../components/SelectedItemsFlyout';
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useLocalStorage('searchTerm', '');
@@ -20,8 +25,13 @@ export default function Home() {
   const page = Number(searchParams.get('page')) || 1;
   const detailsId = searchParams.get('details');
   const isDetailsOpen = Boolean(detailsId);
+  const classes = useThemeClasses();
 
   const navigate = useNavigate();
+  const selectedItems = useSelector(
+    (state: RootState) => state.selectedItems.items
+  );
+  const dispatch = useDispatch();
 
   const fetchData = useCallback(async (term: string, pageNumber: number) => {
     setLoading(true);
@@ -65,6 +75,11 @@ export default function Home() {
     setSearchParams({ page: '1' });
     fetchData(trimmed, 1);
   };
+  const handleSelectItem = (item: CharacterItem) => {
+    const exists = selectedItems.some((i) => i.id === item.id);
+    if (exists) dispatch(removeItem(item.id));
+    else dispatch(addItem(item));
+  };
 
   const getVisiblePages = () => {
     const pages = [];
@@ -77,27 +92,27 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="fixed top-0 left-0 w-full bg-gray-900/90 backdrop-blur p-4 z-10 shadow-lg">
-        <SearchBar
-          searchTerm={inputValue}
-          onSearchTermChange={handleSearchTermChange}
-          onSearch={handleSearch}
-        />
-      </header>
+      <Header
+        searchTerm={inputValue}
+        onSearchTermChange={handleSearchTermChange}
+        onSearch={handleSearch}
+      />
 
-      <main className="p-28 px-4 w-full flex gap-6 mx-auto">
+      <main className="p-28 px-4 w-full flex gap-6 mx-auto relative">
         <div className={isDetailsOpen ? 'w-2/3' : 'w-full'}>
           {loading && <Spinner />}
           {error && <div className="text-red-400 text-center">{error}</div>}
           {!error && (
             <CardList
               items={results}
-              onSelectItem={(id) => {
+              selectedItems={selectedItems}
+              onCardClick={(id) => {
                 const params = new URLSearchParams(searchParams);
                 params.set('details', String(id));
                 params.set('page', String(page));
                 navigate(`details?${params.toString()}`);
               }}
+              onSelectItem={handleSelectItem}
             />
           )}
 
@@ -106,7 +121,7 @@ export default function Home() {
               <button
                 disabled={page === 1}
                 onClick={() => handlePageChange(page - 1)}
-                className="w-10 h-10 rounded-full bg-gray-700 cursor-pointer disabled:opacity-40"
+                className={`w-10 h-10 rounded-full cursor-pointer disabled:opacity-40 ${classes.card.bg} ${classes.card.textPrimary} hover:${classes.card.hoverBorder}`}
               >
                 ‹
               </button>
@@ -118,7 +133,7 @@ export default function Home() {
                   className={`w-10 h-10 rounded-full ${
                     p === page
                       ? 'bg-cyan-600 text-white'
-                      : 'bg-gray-700 hover:bg-gray-600'
+                      : `${classes.card.bg} ${classes.card.textPrimary} hover:${classes.card.hoverBorder}`
                   }`}
                 >
                   {p}
@@ -128,16 +143,19 @@ export default function Home() {
               <button
                 disabled={page === totalPages}
                 onClick={() => handlePageChange(page + 1)}
-                className="w-10 h-10 rounded-full bg-gray-700 cursor-pointer disabled:opacity-40"
+                className={`w-10 h-10 rounded-full cursor-pointer disabled:opacity-40 ${classes.card.bg} ${classes.card.textPrimary} hover:${classes.card.hoverBorder}`}
               >
                 ›
               </button>
             </div>
           )}
+          <SelectedItemsFlyout />
         </div>
 
         {isDetailsOpen && (
-          <aside className="w-1/3 bg-gray-900 rounded-xl p-4 relative shadow-lg">
+          <aside
+            className={`w-1/3 rounded-xl p-2 relative h-full ${classes.mainBg} ${classes.card.textPrimary}`}
+          >
             <Outlet />
           </aside>
         )}
