@@ -7,6 +7,16 @@ import type { CharacterDetails as CharacterDetailsType } from '../types/types';
 
 vi.mock('../services/api');
 
+vi.mock('../utils/theme', () => ({
+  useThemeClasses: () => ({
+    card: {
+      bg: 'bg-gray',
+      textPrimary: 'text-white',
+      textSecondary: 'text-gray',
+    },
+  }),
+}));
+
 const mockedFetchCharacterById = vi.mocked(api.fetchCharacterById);
 
 const mockSetSearchParams = vi.fn();

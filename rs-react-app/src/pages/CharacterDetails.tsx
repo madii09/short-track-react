@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Spinner } from '../components/Spinner';
 import { fetchCharacterById } from '../services/api';
 import type { CharacterDetails as CharacterDetailsType } from '../types/types';
+import { useThemeClasses } from '../utils/theme';
 
 export function CharacterDetails() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -12,6 +13,7 @@ export function CharacterDetails() {
   const [data, setData] = useState<CharacterDetailsType | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const classes = useThemeClasses();
 
   useEffect(() => {
     if (!detailsId) return;
@@ -51,10 +53,12 @@ export function CharacterDetails() {
   if (!detailsId) return null;
 
   return (
-    <div className="relative min-w-60 bg-gray-800 rounded p-4 text-gray-100">
+    <div
+      className={`relative min-w-60 rounded p-4 ${classes.card.bg} ${classes.card.textPrimary}`}
+    >
       <button
         onClick={handleClose}
-        className="absolute top-2 right-2 text-gray-400 cursor-pointer hover:text-white text-2xl"
+        className={`absolute top-2 right-2 cursor-pointer text-2xl ${classes.card.textSecondary} hover:${classes.card.textPrimary}`}
         aria-label="Close details"
       >
         ✕
@@ -65,17 +69,23 @@ export function CharacterDetails() {
 
       {data && !loading && !error && (
         <div className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold">{data.name}</h2>
+          <h2 className={`text-xl font-bold ${classes.card.textPrimary}`}>
+            {data.name}
+          </h2>
           <img
             src={data.image}
             alt={data.name}
             className="w-full h-100 object-cover rounded"
           />
-          <p>Status: {data.status}</p>
-          <p>Species: {data.species}</p>
-          <p>Gender: {data.gender}</p>
-          <p>Origin: {data.origin.name}</p>
-          <p>Location: {data.location.name}</p>
+          <p className={classes.card.textSecondary}>Status: {data.status}</p>
+          <p className={classes.card.textSecondary}>Species: {data.species}</p>
+          <p className={classes.card.textSecondary}>Gender: {data.gender}</p>
+          <p className={classes.card.textSecondary}>
+            Origin: {data.origin.name}
+          </p>
+          <p className={classes.card.textSecondary}>
+            Location: {data.location.name}
+          </p>
         </div>
       )}
     </div>
