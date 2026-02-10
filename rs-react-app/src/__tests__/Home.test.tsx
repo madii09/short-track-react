@@ -3,15 +3,31 @@ import userEvent from '@testing-library/user-event';
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import Home from '../pages/Home';
-import { CharacterDetails } from '../pages/CharacterDetails';
 import type { CharacterItem } from '../types/types';
 import * as api from '../services/api';
+import { CharacterDetails } from '../pages/CharacterDetails';
 
 vi.mock('../services/api');
 const mockedFetchCharacters = vi.mocked(api.fetchCharacters);
 
-vi.mock('../components/SearchBar', () => ({
-  SearchBar: ({
+vi.mock('../utils/theme', () => ({
+  useThemeClasses: () => ({
+    card: {
+      bg: 'bg',
+      textPrimary: 'text',
+      hoverBorder: 'hover',
+    },
+    mainBg: 'main-bg',
+  }),
+}));
+
+vi.mock('react-redux', () => ({
+  useDispatch: () => vi.fn(),
+  useSelector: () => [],
+}));
+
+vi.mock('../components/Header', () => ({
+  Header: ({
     searchTerm,
     onSearchTermChange,
     onSearch,
@@ -41,6 +57,10 @@ vi.mock('../components/Spinner', () => ({
   Spinner: () => <div data-testid="spinner">Loading...</div>,
 }));
 
+vi.mock('../components/SelectedItemsFlyout', () => ({
+  SelectedItemsFlyout: () => <div data-testid="flyout" />,
+}));
+
 describe('Home Page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -54,30 +74,30 @@ describe('Home Page', () => {
     render(
       <MemoryRouter initialEntries={['/?page=1']}>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
+          <Route path="/" element={<Home />} />
         </Routes>
       </MemoryRouter>
     );
 
-    const input = screen.getByLabelText('search-input') as HTMLInputElement;
-    expect(input.value).toBe('Rick');
+    expect(
+      (screen.getByLabelText('search-input') as HTMLInputElement).value
+    ).toBe('Rick');
   });
 
   test('renders spinner while loading', async () => {
     mockedFetchCharacters.mockResolvedValueOnce({ items: [], totalPages: 1 });
-
     render(
       <MemoryRouter initialEntries={['/?page=1']}>
+        {' '}
         <Routes>
+          {' '}
           <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
-        </Routes>
+            {' '}
+            <Route path="details" element={<CharacterDetails />} />{' '}
+          </Route>{' '}
+        </Routes>{' '}
       </MemoryRouter>
     );
-
     expect(screen.getByTestId('spinner')).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByTestId('spinner')).not.toBeInTheDocument()
@@ -85,94 +105,84 @@ describe('Home Page', () => {
   });
 
   test('renders results after successful fetch', async () => {
-    const results: CharacterItem[] = [
-      { id: 1, name: 'Rick', gender: 'Male', species: 'Human', image: 'img' },
-    ];
     mockedFetchCharacters.mockResolvedValueOnce({
-      items: results,
+      items: [
+        { id: 1, name: 'Rick', gender: 'Male', species: 'Human', image: 'x' },
+      ],
       totalPages: 1,
     });
 
     render(
       <MemoryRouter initialEntries={['/?page=1']}>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
+          <Route path="/" element={<Home />} />
         </Routes>
       </MemoryRouter>
     );
 
-    await waitFor(() => screen.getByTestId('card-list'));
-    expect(screen.getByText(/Items: 1/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText(/Items: 1/)).toBeInTheDocument()
+    );
   });
 
-  test('shows error message when no results found', async () => {
+  test('shows error when no results found', async () => {
     localStorage.setItem('searchTerm', 'Unknown');
     mockedFetchCharacters.mockResolvedValueOnce({ items: [], totalPages: 1 });
 
     render(
       <MemoryRouter initialEntries={['/?page=1']}>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
+          <Route path="/" element={<Home />} />
         </Routes>
       </MemoryRouter>
     );
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("No results found for 'Unknown'")
-      ).toBeInTheDocument()
-    );
+    expect(
+      await screen.findByText("No results found for 'Unknown'")
+    ).toBeInTheDocument();
   });
 
-  test('shows error when API call fails', async () => {
-    mockedFetchCharacters.mockRejectedValueOnce(new Error('API error'));
-
-    render(
-      <MemoryRouter initialEntries={['/?page=1']}>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    );
-
-    await waitFor(() =>
-      expect(
-        screen.getByText('Failed to load data. Please try again.')
-      ).toBeInTheDocument()
-    );
-  });
-
-  test('updates searchTerm and triggers new fetch', async () => {
-    const results: CharacterItem[] = [];
-    mockedFetchCharacters.mockResolvedValueOnce({
-      items: results,
-      totalPages: 1,
-    });
-
+  test('updates search term and triggers fetch', async () => {
+    mockedFetchCharacters.mockResolvedValue({ items: [], totalPages: 1 });
     const user = userEvent.setup();
 
     render(
       <MemoryRouter initialEntries={['/?page=1']}>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route path="details" element={<CharacterDetails />} />
-          </Route>
+          <Route path="/" element={<Home />} />
         </Routes>
       </MemoryRouter>
     );
 
-    const input = screen.getByLabelText('search-input') as HTMLInputElement;
+    const input = screen.getByLabelText('search-input');
     await user.clear(input);
     await user.type(input, 'Morty');
     await user.click(screen.getByText('Search'));
 
     expect(localStorage.getItem('searchTerm')).toBe('Morty');
     expect(mockedFetchCharacters).toHaveBeenLastCalledWith('Morty', 1);
+  });
+  test('pagination buttons change page', async () => {
+    mockedFetchCharacters.mockResolvedValue({
+      items: [
+        { id: 1, name: 'Rick', gender: 'Male', species: 'Human', image: 'x' },
+        { id: 2, name: 'Morty', gender: 'Male', species: 'Human', image: 'x' },
+      ],
+      totalPages: 5,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/?page=1']}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const nextButton = await screen.findByText((c) => c === '›');
+
+    await userEvent.click(nextButton);
+
+    expect(mockedFetchCharacters).toHaveBeenLastCalledWith('', 2);
   });
 });

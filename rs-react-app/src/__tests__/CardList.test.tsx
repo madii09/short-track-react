@@ -1,8 +1,20 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, test, expect, vi } from 'vitest';
 import { CardList } from '../components/CardList';
 import type { CharacterItem } from '../types/types';
-import { fireEvent } from '@testing-library/react';
+
+vi.mock('../utils/theme', () => ({
+  useThemeClasses: () => ({
+    card: {
+      bg: 'bg',
+      hoverBorder: 'border-hover',
+      overlayHover: 'overlay',
+      bodyBg: 'body',
+      textPrimary: 'text-primary',
+      textSecondary: 'text-secondary',
+    },
+  }),
+}));
 
 const mockItems: CharacterItem[] = [
   {
@@ -37,29 +49,45 @@ describe('CardList', () => {
     expect(screen.getAllByText(/Species:\s*Human/i)).toHaveLength(2);
   });
 
-  test('renders character images with correct alt text', () => {
+  test('renders images with correct alt and src', () => {
     render(<CardList items={mockItems} />);
 
-    const rickImage = screen.getByAltText('Rick Sanchez');
-    const mortyImage = screen.getByAltText('Morty Smith');
-
-    expect(rickImage).toHaveAttribute('src', mockItems[0].image);
-    expect(mortyImage).toHaveAttribute('src', mockItems[1].image);
+    expect(screen.getByAltText('Rick Sanchez')).toHaveAttribute(
+      'src',
+      mockItems[0].image
+    );
+    expect(screen.getByAltText('Morty Smith')).toHaveAttribute(
+      'src',
+      mockItems[1].image
+    );
   });
 
-  test('renders empty list when no items are provided', () => {
+  test('renders empty grid when items list is empty', () => {
     render(<CardList items={[]} />);
 
     expect(screen.queryAllByRole('img')).toHaveLength(0);
   });
-  test('calls onSelectItem when card is clicked', () => {
+
+  test('calls onCardClick with correct id when card is clicked', () => {
+    const onCardClick = vi.fn();
+
+    render(<CardList items={mockItems} onCardClick={onCardClick} />);
+
+    fireEvent.click(screen.getByText('Rick Sanchez'));
+
+    expect(onCardClick).toHaveBeenCalledOnce();
+    expect(onCardClick).toHaveBeenCalledWith(1);
+  });
+
+  test('calls onSelectItem with correct item when checkbox is clicked', () => {
     const onSelectItem = vi.fn();
 
     render(<CardList items={mockItems} onSelectItem={onSelectItem} />);
 
-    fireEvent.click(screen.getByText('Rick Sanchez'));
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
 
     expect(onSelectItem).toHaveBeenCalledOnce();
-    expect(onSelectItem).toHaveBeenCalledWith(1);
+    expect(onSelectItem).toHaveBeenCalledWith(mockItems[0]);
   });
 });

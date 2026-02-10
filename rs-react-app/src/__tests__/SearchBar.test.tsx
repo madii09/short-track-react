@@ -3,6 +3,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { SearchBar } from '../components/SearchBar';
 import { MemoryRouter } from 'react-router-dom';
 
+vi.mock('../context/useTheme', () => ({
+  useTheme: () => ({
+    theme: 'light',
+  }),
+}));
+
 describe('SearchBar', () => {
   const setup = () => {
     const onSearchTermChange = vi.fn();
@@ -43,8 +49,7 @@ describe('SearchBar', () => {
       </MemoryRouter>
     );
 
-    const input = screen.getByDisplayValue('Rick') as HTMLInputElement;
-    expect(input).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Rick')).toBeInTheDocument();
   });
 
   it('calls onSearchTermChange when typing', () => {
@@ -52,7 +57,7 @@ describe('SearchBar', () => {
 
     fireEvent.change(input, { target: { value: 'Morty' } });
 
-    expect(onSearchTermChange).toHaveBeenCalledTimes(1);
+    expect(onSearchTermChange).toHaveBeenCalledOnce();
     expect(onSearchTermChange).toHaveBeenCalledWith('Morty');
   });
 
@@ -61,7 +66,7 @@ describe('SearchBar', () => {
 
     fireEvent.click(button);
 
-    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledOnce();
   });
 
   it('calls onSearch when Enter key is pressed', () => {
@@ -69,10 +74,10 @@ describe('SearchBar', () => {
 
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
-    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledOnce();
   });
 
-  it('does not call onSearch when a non-Enter key is pressed', () => {
+  it('does not call onSearch for non-Enter key', () => {
     const { input, onSearch } = setup();
 
     fireEvent.keyDown(input, { key: 'a', code: 'KeyA' });
