@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { CharacterDetails } from '../pages/CharacterDetails';
-import * as api from '../services/api';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CharacterDetails } from '../pages/CharacterDetails';
+import * as api from '../redux/services/charactersApi';
 import type { CharacterDetails as CharacterDetailsType } from '../types/types';
 
 vi.mock('../services/api');

@@ -1,5 +1,5 @@
-import { describe, test, expect, vi, afterEach } from 'vitest';
-import { fetchCharacters } from '../services/api';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { fetchCharacters } from '../redux/services/charactersApi';
 import { mockFetchFailure } from '../test-utils/mocks';
 import type { CharacterItem } from '../types/types';
 

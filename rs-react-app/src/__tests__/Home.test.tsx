@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, test, expect, beforeEach, vi } from 'vitest';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import Home from '../pages/Home';
-import type { CharacterItem } from '../types/types';
-import * as api from '../services/api';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { CharacterDetails } from '../pages/CharacterDetails';
+import Home from '../pages/Home';
+import * as api from '../redux/services/charactersApi';
+import type { CharacterItem } from '../types/types';
 
 vi.mock('../services/api');
 const mockedFetchCharacters = vi.mocked(api.fetchCharacters);
