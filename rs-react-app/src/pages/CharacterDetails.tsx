@@ -1,53 +1,22 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Spinner } from '../components/Spinner';
-import { fetchCharacterById } from '../services/api';
-import type { CharacterDetails as CharacterDetailsType } from '../types/types';
 import { useThemeClasses } from '../utils/theme';
+import { useGetCharacterByIdQuery } from '../redux/services/charactersApi';
+import { skipToken } from '@reduxjs/toolkit/query';
 
 export function CharacterDetails() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const detailsId = searchParams.get('details');
-
-  const [data, setData] = useState<CharacterDetailsType | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const classes = useThemeClasses();
 
-  useEffect(() => {
-    if (!detailsId) return;
-
-    let isMounted = true;
-
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const character = await fetchCharacterById(detailsId);
-        if (isMounted) setData(character);
-      } catch {
-        if (isMounted) {
-          setError('Failed to load character details.');
-          setData(null);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    load();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [detailsId]);
+  const { data, isLoading, isFetching, error } = useGetCharacterByIdQuery(
+    detailsId ?? skipToken
+  );
 
   const handleClose = () => {
     const params = new URLSearchParams(searchParams);
     params.delete('details');
     setSearchParams(params);
-    navigate('..');
   };
 
   if (!detailsId) return null;
@@ -64,28 +33,29 @@ export function CharacterDetails() {
         ✕
       </button>
 
-      {loading && <Spinner />}
-      {error && !loading && <p className="text-red-400 text-center">{error}</p>}
+      {isLoading && <Spinner />}
+      {data && isFetching && !isLoading && <p>Refreshing…</p>}
+      {error && (
+        <p className="text-red-400 text-center">
+          Failed to load character details.
+        </p>
+      )}
 
-      {data && !loading && !error && (
+      {data && !isLoading && !error && (
         <div className="flex flex-col gap-4">
-          <h2 className={`text-xl font-bold ${classes.card.textPrimary}`}>
-            {data.name}
-          </h2>
+          <h2 className="text-xl font-bold">{data.name}</h2>
+
           <img
             src={data.image}
             alt={data.name}
             className="w-full h-100 object-cover rounded"
           />
-          <p className={classes.card.textSecondary}>Status: {data.status}</p>
-          <p className={classes.card.textSecondary}>Species: {data.species}</p>
-          <p className={classes.card.textSecondary}>Gender: {data.gender}</p>
-          <p className={classes.card.textSecondary}>
-            Origin: {data.origin.name}
-          </p>
-          <p className={classes.card.textSecondary}>
-            Location: {data.location.name}
-          </p>
+
+          <p>Status: {data.status}</p>
+          <p>Species: {data.species}</p>
+          <p>Gender: {data.gender}</p>
+          <p>Origin: {data.origin.name}</p>
+          <p>Location: {data.location.name}</p>
         </div>
       )}
     </div>

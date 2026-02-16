@@ -1,23 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { CharacterDetails } from '../pages/CharacterDetails';
-import * as api from '../services/api';
 import { MemoryRouter } from 'react-router-dom';
+import { describe, it, beforeEach, expect, vi } from 'vitest';
+import { CharacterDetails } from '../pages/CharacterDetails';
+import * as apiHooks from '../redux/services/charactersApi';
 import type { CharacterDetails as CharacterDetailsType } from '../types/types';
-
-vi.mock('../services/api');
-
-vi.mock('../utils/theme', () => ({
-  useThemeClasses: () => ({
-    card: {
-      bg: 'bg-gray',
-      textPrimary: 'text-white',
-      textSecondary: 'text-gray',
-    },
-  }),
-}));
-
-const mockedFetchCharacterById = vi.mocked(api.fetchCharacterById);
 
 const mockSetSearchParams = vi.fn();
 const mockNavigate = vi.fn();
@@ -37,14 +23,38 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+vi.mock('../utils/theme', () => ({
+  useThemeClasses: () => ({
+    card: {
+      bg: 'bg-gray',
+      textPrimary: 'text-white',
+      textSecondary: 'text-gray',
+    },
+  }),
+}));
+
+const useGetCharacterByIdQueryMock = vi.spyOn(
+  apiHooks,
+  'useGetCharacterByIdQuery'
+);
+
 describe('CharacterDetails', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('renders spinner while loading', async () => {
-    const pendingPromise = new Promise<CharacterDetailsType>(() => {});
-    mockedFetchCharacterById.mockReturnValue(pendingPromise);
+    useGetCharacterByIdQueryMock.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isFetching: true,
+      error: null,
+      refetch: vi.fn(),
+      currentData: undefined,
+      isError: false,
+      isSuccess: false,
+      status: 'loading',
+    });
 
     render(
       <MemoryRouter>
@@ -52,9 +62,7 @@ describe('CharacterDetails', () => {
       </MemoryRouter>
     );
 
-    await waitFor(() => {
-      expect(screen.getByTestId('spinner')).toBeInTheDocument();
-    });
+    expect(screen.getByTestId('spinner')).toBeInTheDocument();
   });
 
   it('renders character details when fetch succeeds', async () => {
@@ -69,7 +77,17 @@ describe('CharacterDetails', () => {
       image: 'rick.png',
     };
 
-    mockedFetchCharacterById.mockResolvedValueOnce(character);
+    useGetCharacterByIdQueryMock.mockReturnValue({
+      data: character,
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+      currentData: undefined,
+      isError: false,
+      isSuccess: true,
+      status: 'fulfilled',
+    });
 
     render(
       <MemoryRouter>
@@ -100,7 +118,17 @@ describe('CharacterDetails', () => {
   });
 
   it('renders error message when fetch fails', async () => {
-    mockedFetchCharacterById.mockRejectedValueOnce(new Error('API error'));
+    useGetCharacterByIdQueryMock.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      error: true,
+      refetch: vi.fn(),
+      currentData: undefined,
+      isError: true,
+      isSuccess: false,
+      status: 'rejected',
+    });
 
     render(
       <MemoryRouter>
@@ -115,7 +143,7 @@ describe('CharacterDetails', () => {
     );
   });
 
-  it('calls navigate and removes details param on close', async () => {
+  it('calls setSearchParams on close', async () => {
     const character: CharacterDetailsType = {
       id: 1,
       name: 'Rick Sanchez',
@@ -127,7 +155,17 @@ describe('CharacterDetails', () => {
       image: 'rick.png',
     };
 
-    mockedFetchCharacterById.mockResolvedValueOnce(character);
+    useGetCharacterByIdQueryMock.mockReturnValue({
+      data: character,
+      isLoading: false,
+      isFetching: false,
+      error: null,
+      refetch: vi.fn(),
+      currentData: undefined,
+      isError: false,
+      isSuccess: true,
+      status: 'fulfilled',
+    });
 
     render(
       <MemoryRouter>
@@ -135,14 +173,11 @@ describe('CharacterDetails', () => {
       </MemoryRouter>
     );
 
-    await waitFor(() =>
-      expect(screen.getByText(character.name)).toBeInTheDocument()
-    );
-
     const closeButton = screen.getByRole('button', { name: /close details/i });
     fireEvent.click(closeButton);
 
-    expect(mockSetSearchParams).toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('..');
+    expect(mockSetSearchParams).toHaveBeenCalledWith(
+      expect.any(URLSearchParams)
+    );
   });
 });
