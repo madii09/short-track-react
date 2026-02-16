@@ -10,7 +10,10 @@ import { useLocalStorage } from '../hook/useLocalStorage';
 import { addItem, removeItem } from '../redux/selectedItems';
 import { type CharacterItem } from '../types/types';
 import { useThemeClasses } from '../utils/theme';
-import { useGetCharactersQuery } from '../redux/services/charactersApi';
+import {
+  charactersApi,
+  useGetCharactersQuery,
+} from '../redux/services/charactersApi';
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useLocalStorage('searchTerm', '');
@@ -28,12 +31,10 @@ export default function Home() {
     (state: RootState) => state.selectedItems.items
   );
   const dispatch = useDispatch();
-  const { data, isLoading, isFetching, error, refetch } = useGetCharactersQuery(
-    {
-      search: searchTerm,
-      page,
-    }
-  );
+  const { data, isLoading, isFetching, error } = useGetCharactersQuery({
+    search: searchTerm,
+    page,
+  });
   const totalPages = data?.totalPages ?? 1;
   const results = data?.items ?? [];
 
@@ -59,7 +60,9 @@ export default function Home() {
     if (exists) dispatch(removeItem(item.id));
     else dispatch(addItem(item));
   };
-
+  const handleRefreshAll = () => {
+    dispatch(charactersApi.util.invalidateTags(['Characters', 'Character']));
+  };
   const getVisiblePages = () => {
     const pages = [];
     let start = Math.max(1, page - 2);
@@ -131,7 +134,7 @@ export default function Home() {
                 ›
               </button>
               <button
-                onClick={() => refetch()}
+                onClick={handleRefreshAll}
                 className="ml-4 px-4 py-2 bg-cyan-600 text-white rounded-lg"
               >
                 Refresh
