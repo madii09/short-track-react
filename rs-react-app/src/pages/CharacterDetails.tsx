@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Spinner } from '../components/Spinner';
 import { useThemeClasses } from '../utils/theme';
 import { useGetCharacterByIdQuery } from '../redux/services/charactersApi';
@@ -6,11 +6,10 @@ import { skipToken } from '@reduxjs/toolkit/query';
 
 export function CharacterDetails() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const detailsId = searchParams.get('details');
   const classes = useThemeClasses();
 
-  const { data, isLoading, error } = useGetCharacterByIdQuery(
+  const { data, isLoading, isFetching, error } = useGetCharacterByIdQuery(
     detailsId ?? skipToken
   );
 
@@ -18,7 +17,6 @@ export function CharacterDetails() {
     const params = new URLSearchParams(searchParams);
     params.delete('details');
     setSearchParams(params);
-    navigate('..');
   };
 
   if (!detailsId) return null;
@@ -36,7 +34,7 @@ export function CharacterDetails() {
       </button>
 
       {isLoading && <Spinner />}
-
+      {data && isFetching && !isLoading && <p>Refreshing…</p>}
       {error && (
         <p className="text-red-400 text-center">
           Failed to load character details.
