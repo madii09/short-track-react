@@ -42,7 +42,7 @@ export const charactersApi = createApi({
 
     getCharacterById: builder.query<CharacterDetails, string>({
       query: (id) => `character/${id}`,
-      providesTags: (result, error, id) => [{ type: 'Character', id }],
+      providesTags: (_result, _error, id) => [{ type: 'Character', id }],
       keepUnusedDataFor: CACHE_TTL,
     }),
   }),
