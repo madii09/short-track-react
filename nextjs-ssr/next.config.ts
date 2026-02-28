@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   images: {
     domains: ['rickandmortyapi.com'],
   },
-
 };
 
 export default nextConfig;

@@ -1,6 +1,5 @@
-
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { CharacterItem } from '../../types/types';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { CharacterItem } from '../types/types';
 
 interface SelectedItemsState {
   items: CharacterItem[];
@@ -10,7 +9,7 @@ const initialState: SelectedItemsState = {
   items: [],
 };
 
-const selectedItemsSlice = createSlice({
+export const selectedItemsSlice = createSlice({
   name: 'selectedItems',
   initialState,
   reducers: {
@@ -22,11 +21,11 @@ const selectedItemsSlice = createSlice({
     removeItem: (state, action: PayloadAction<number>) => {
       state.items = state.items.filter((i) => i.id !== action.payload);
     },
-    clearAll: (state) => {
+    clearItems: (state) => {
       state.items = [];
     },
   },
 });
 
-export const { addItem, removeItem, clearAll } = selectedItemsSlice.actions;
+export const { addItem, removeItem, clearItems } = selectedItemsSlice.actions;
 export default selectedItemsSlice.reducer;

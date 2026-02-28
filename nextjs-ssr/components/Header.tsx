@@ -1,7 +1,7 @@
 'use client';
-
-import { useTheme } from './context/ThemeContext';
-import { SearchBar } from './SearchBar';
+import SearchBar from './SearchBar';
+import { useTheme } from '../context/ThemeContext';
+import { useLocale } from '../context/LocaleContext';
 
 interface HeaderProps {
   searchTerm: string;
@@ -9,12 +9,13 @@ interface HeaderProps {
   onSearch: () => void;
 }
 
-export const Header = ({
+export default function Header({
   searchTerm,
   onSearchTermChange,
   onSearch,
-}: HeaderProps) => {
+}: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
+  const { locale, setLocale } = useLocale();
 
   return (
     <header
@@ -43,7 +44,16 @@ export const Header = ({
         >
           {theme === 'dark' ? '🌙' : '☀️'}
         </button>
+
+        <select
+          value={locale}
+          onChange={(e) => setLocale(e.target.value as 'en' | 'ru')}
+          className='ml-4 px-2 py-1 rounded border border-gray-300 bg-white dark:bg-gray-700 dark:text-gray-100'
+        >
+          <option value='en'>EN</option>
+          <option value='ru'>RU</option>
+        </select>
       </div>
     </header>
   );
-};
+}

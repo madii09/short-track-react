@@ -1,18 +1,31 @@
 import Link from 'next/link';
 
-export default function NotFound() {
+export default function About({ params }: { params: { locale: string } }) {
   return (
-    <div className='min-h-screen flex flex-col items-center justify-center text-center px-4'>
-      <h1 className='text-4xl font-bold mb-4'>404</h1>
-      <p className='text-lg text-gray-400 mb-6'>
-        Sorry, the page you are looking for does not exist.
+    <div className='p-8 max-w-2xl mx-auto min-h-screen'>
+      <h1 className='text-3xl font-bold mb-4'>About</h1>
+
+      <p className='mb-2'>
+        Author: <strong>Madina Mamatmuradova</strong>
+      </p>
+
+      <p className='mb-2'>
+        RS School Short Track Course:{' '}
+        <a
+          href='https://rs.school/'
+          target='_blank'
+          rel='noopener noreferrer'
+          className='text-cyan-600 hover:underline'
+        >
+          Visit Course
+        </a>
       </p>
 
       <Link
-        href='/'
-        className='px-6 py-3 bg-cyan-600 hover:bg-cyan-500 rounded-lg transition font-medium'
+        href={`/`}
+        className='inline-block mt-4 px-4 py-2 bg-cyan-600 text-white rounded hover:bg-gray-600 transition'
       >
-        Go back home
+        Back to Home
       </Link>
     </div>
   );

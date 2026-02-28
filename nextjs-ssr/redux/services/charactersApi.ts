@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { ApiResponse, CharacterDetails, CharacterItem } from '../../../types/types';
+import type { ApiResponse, CharacterDetails, CharacterItem } from '../../types/types';
 
 const CACHE_TTL = Number(process.env.NEXT_PUBLIC_API_CACHE_TTL) || 60;
 
@@ -11,7 +11,8 @@ export const charactersApi = createApi({
   tagTypes: ['Characters', 'Character'],
   endpoints: (builder) => ({
     getCharacters: builder.query<{ items: CharacterItem[]; totalPages: number }, { search: string; page: number }>({
-      query: ({ search, page }) => (search ? `character/?name=${search}&page=${page}` : `character/?page=${page}`),
+      query: ({ search, page }) =>
+        search ? `character/?name=${search}&page=${page}` : `character/?page=${page}`,
       transformResponse: (response: ApiResponse) => ({
         items: response.results.map((c) => ({
           id: c.id,

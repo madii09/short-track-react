@@ -20,17 +20,14 @@ export function CardList({
   const classes = useThemeClasses();
 
   return (
-    <div className='grid gap-6 mt-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
+    <div className='grid gap-6 m-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
       {items.map((item: CharacterItem) => {
-        const isSelected = selectedItems.some(
-          (i: CharacterItem) => i.id === item.id,
-        );
+        const isSelected = selectedItems.some((i) => i.id === item.id);
 
         return (
           <div
             key={item.id}
             onClick={() => {
-              console.log('Card clicked:', item.id);
               onCardClick(item.id);
             }}
             className={`group ${classes.card.bg} border rounded-xl overflow-hidden shadow-md transform transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-xl ${classes.card.hoverBorder} cursor-pointer relative`}
@@ -52,6 +49,7 @@ export function CardList({
                 fill
                 sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw'
                 className='object-cover transition-transform duration-500 group-hover:scale-105'
+                loading='eager'
               />
               <div
                 className={`absolute inset-0 transition ${classes.card.overlayHover} group-hover:${classes.card.overlayHover}`}

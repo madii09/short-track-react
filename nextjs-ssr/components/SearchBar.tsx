@@ -1,16 +1,22 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import { useTheme } from '../context/ThemeContext';
 import Link from 'next/link';
-import { useTheme } from './context/ThemeContext';
 
-interface Props {
+type Props = {
   searchTerm: string;
   onSearchTermChange: (term: string) => void;
   onSearch: () => void;
-}
+};
 
-export function SearchBar({ searchTerm, onSearchTermChange, onSearch }: Props) {
+export default function SearchBar({
+  searchTerm,
+  onSearchTermChange,
+  onSearch,
+}: Props) {
   const { theme } = useTheme();
+  const t = useTranslations();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSearchTermChange(e.target.value);
@@ -30,7 +36,7 @@ export function SearchBar({ searchTerm, onSearchTermChange, onSearch }: Props) {
             : 'text-cyan-600 hover:text-cyan-400'
         }`}
       >
-        About
+        {t('searchBar.about')}
       </Link>
 
       <input
@@ -43,7 +49,7 @@ export function SearchBar({ searchTerm, onSearchTermChange, onSearch }: Props) {
           w-64 sm:w-80 px-4 py-2 rounded-lg focus:outline-none
           ${
             theme === 'dark'
-              ? 'bg-gray-700 text-gray-100 placeholder-gray-400  focus:ring focus:ring-gray-300'
+              ? 'bg-gray-700 text-gray-100 placeholder-gray-400 focus:ring focus:ring-gray-300'
               : 'bg-gray-100 text-gray-900 placeholder-gray-500 border-gray-200 focus:border-gray-300 focus:ring focus:ring-gray-300'
           }
         `}

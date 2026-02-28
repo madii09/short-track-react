@@ -1,31 +1,39 @@
-import { getCharacters } from '../lib/serverApi';
-import ThemeWrapper from '@/components/context/ThemeWrapper';
-import Home from './home/page';
-import { CharacterItem } from '@/types/types';
+import HomeClient from '../components/HomeClient';
+import type { ApiResponse, CharacterItem } from '../types/types';
 
-interface PageProps {
-  searchParams: { page?: string; search?: string; details?: string };
+interface HomePageProps {
+  searchParams?:
+    | { [key: string]: string | undefined }
+    | Promise<{ [key: string]: string | undefined }>;
 }
 
-export default async function Page({ searchParams }: PageProps) {
-  const page = Number(searchParams?.page ?? 1);
-  const search = searchParams?.search ?? '';
-  const detailsId = searchParams?.details ?? null;
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const params =
+    searchParams instanceof Promise ? await searchParams : (searchParams ?? {});
 
-  const data: { items: CharacterItem[]; totalPages: number } =
-    await getCharacters({
-      page,
-      search,
-    });
+  const page = Number(params.page ?? 1);
+  const search = params.search ?? '';
 
-  return (
-    <ThemeWrapper>
-      <Home
-        initialData={data}
-        page={page}
-        search={search}
-        detailsId={detailsId}
-      />
-    </ThemeWrapper>
-  );
+  try {
+    const res = await fetch(
+      `https://rickandmortyapi.com/api/character/?name=${search}&page=${page}`,
+      { cache: 'no-store' },
+    );
+
+    if (!res.ok) throw new Error('Failed to fetch');
+
+    const data: ApiResponse = await res.json();
+
+    const characters: CharacterItem[] = data.results.map((c) => ({
+      id: c.id,
+      name: c.name,
+      gender: c.gender,
+      species: c.species,
+      image: c.image,
+    }));
+
+    return <HomeClient characters={characters} totalPages={data.info.pages} />;
+  } catch (err) {
+    return <HomeClient characters={[]} totalPages={1} />;
+  }
 }

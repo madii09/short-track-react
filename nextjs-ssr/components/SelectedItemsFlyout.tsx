@@ -1,13 +1,14 @@
 'use client';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { useThemeClasses } from '../utils/theme';
-import type { RootState } from '../app/redux/store';
-import { clearAll } from '../app/redux/selectedItems';
+import { useThemeClasses } from '@/utils/theme';
+import type { RootState } from '@/redux/store';
+import { clearItems } from '@/redux/selectedItems';
 
-export function SelectedItemsFlyout() {
+export default function SelectedItemsFlyout() {
   const classes = useThemeClasses();
   const dispatch = useDispatch();
+
   const selectedItems = useSelector(
     (state: RootState) => state.selectedItems.items,
   );
@@ -15,25 +16,23 @@ export function SelectedItemsFlyout() {
   if (selectedItems.length === 0) return null;
 
   const handleDownloadCSV = async () => {
-    try {
-      const res = await fetch('/api/csv', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(selectedItems),
-      });
+    const res = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: selectedItems }),
+    });
 
-      if (!res.ok) throw new Error('CSV generation failed');
+    if (!res.ok) return;
 
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${selectedItems.length}_items.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error(err);
-    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedItems.length}_items.csv`;
+    a.click();
+
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -46,7 +45,7 @@ export function SelectedItemsFlyout() {
       <span>{selectedItems.length} selected</span>
 
       <button
-        onClick={() => dispatch(clearAll())}
+        onClick={() => dispatch(clearItems())}
         className={`px-3 py-1 rounded cursor-pointer hover:${classes.card.hoverBorder} ${classes.card.textPrimary} ${classes.card.bodyBg}`}
       >
         Unselect all

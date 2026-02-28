@@ -1,14 +1,28 @@
 'use client';
-
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Provider } from 'react-redux';
-import { store } from '@/app/redux/store';
-import { ThemeProvider } from '@/components/context/ThemeContext';
+import { store } from '../redux/store';
+import { NextIntlClientProvider } from 'next-intl';
+import { ThemeProvider } from '../context/ThemeContext';
+import { LocaleProvider } from '@/context/LocaleContext';
+import en from '../messages/en.json';
+import ru from '../messages/ru.json';
+import ThemedContainer from './ThemedContainer';
 
-export function Providers({ children }: { children: ReactNode }) {
+export default function Providers({ children }: { children: ReactNode }) {
+  const [locale, setLocale] = useState<'en' | 'ru'>('en');
+
+  const messages = locale === 'en' ? en : ru;
+
   return (
     <Provider store={store}>
-      <ThemeProvider>{children}</ThemeProvider>
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <ThemeProvider>
+          <LocaleProvider initialLocale={locale} setLocale={setLocale}>
+            <ThemedContainer>{children}</ThemedContainer>
+          </LocaleProvider>
+        </ThemeProvider>
+      </NextIntlClientProvider>
     </Provider>
   );
 }

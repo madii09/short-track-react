@@ -1,15 +1,19 @@
 import './globals.css';
-import { ReactNode } from 'react';
-import { Providers } from './providers';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+import Providers from './providers';
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const metadata = {
+  title: 'Rick & Morty App',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang='en'>
       <body>
-        <Providers>
-          <ErrorBoundary>{children}</ErrorBoundary>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
