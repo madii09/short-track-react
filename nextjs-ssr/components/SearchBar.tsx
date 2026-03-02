@@ -1,8 +1,9 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from '../context/ThemeContext';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 type Props = {
   searchTerm: string;
@@ -16,14 +17,26 @@ export default function SearchBar({
   onSearch,
 }: Props) {
   const { theme } = useTheme();
-  const t = useTranslations();
+  const t = useTranslations('searchBar');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('searchTerm');
+    if (saved) {
+      onSearchTermChange(saved);
+    }
+  }, [onSearchTermChange]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSearchTermChange(e.target.value);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') onSearch();
+    if (e.key === 'Enter') handleSearch();
+  };
+
+  const handleSearch = () => {
+    localStorage.setItem('searchTerm', searchTerm);
+    onSearch();
   };
 
   return (
@@ -36,7 +49,7 @@ export default function SearchBar({
             : 'text-cyan-600 hover:text-cyan-400'
         }`}
       >
-        {t('searchBar.about')}
+        {t('about')}
       </Link>
 
       <input
@@ -44,22 +57,22 @@ export default function SearchBar({
         value={searchTerm}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        placeholder='Search characters...'
+        placeholder={t('placeholder')}
         className={`
           w-64 sm:w-80 px-4 py-2 rounded-lg focus:outline-none
           ${
             theme === 'dark'
               ? 'bg-gray-700 text-gray-100 placeholder-gray-400 focus:ring focus:ring-gray-300'
-              : 'bg-gray-100 text-gray-900 placeholder-gray-500 border-gray-200 focus:border-gray-300 focus:ring focus:ring-gray-300'
+              : 'bg-gray-100 text-gray-900 placeholder-gray-500 border border-gray-200 focus:border-gray-300 focus:ring focus:ring-gray-300'
           }
         `}
       />
 
       <button
-        onClick={onSearch}
+        onClick={handleSearch}
         className='bg-cyan-700 hover:bg-cyan-600 text-white px-5 py-2 rounded-lg shadow hover:shadow-md transition-all duration-300 cursor-pointer'
       >
-        Search
+        {t('searchButton')}
       </button>
     </div>
   );

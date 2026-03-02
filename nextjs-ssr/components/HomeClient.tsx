@@ -11,6 +11,7 @@ import SelectedItemsFlyout from './SelectedItemsFlyout';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { addItem, removeItem } from '@/redux/selectedItems';
+import Spinner from './Spinner';
 
 interface HomeClientProps {
   characters: CharacterItem[];
@@ -36,6 +37,9 @@ export default function HomeClient({
   const page = Number(searchParams.get('page') ?? 1);
   const search = searchParams.get('search') ?? '';
   const [searchTerm, setSearchTerm] = useState(search);
+  const [loadingPage, setLoadingPage] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [currentCharacters, setCurrentCharacters] = useState(characters);
 
   const getVisiblePages = () => {
     const pages: number[] = [];
@@ -54,6 +58,7 @@ export default function HomeClient({
   };
 
   const handlePageChange = (newPage: number) => {
+    setLoadingPage(true);
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(newPage));
     router.push(`/?${params.toString()}`, { scroll: false });
@@ -70,17 +75,27 @@ export default function HomeClient({
   };
 
   useEffect(() => {
+    setCurrentCharacters(characters);
+    setLoadingPage(false);
+  }, [characters]);
+
+  useEffect(() => {
     if (!detailsId) return;
 
     let canceled = false;
 
     const fetchCharacter = async () => {
-      const res = await fetch(
-        `https://rickandmortyapi.com/api/character/${detailsId}`,
-      );
-      if (!canceled && res.ok) {
-        const data: CharacterDetails = await res.json();
-        setDetailsCharacter(data);
+      setLoadingDetails(true);
+      try {
+        const res = await fetch(
+          `https://rickandmortyapi.com/api/character/${detailsId}`,
+        );
+        if (!canceled && res.ok) {
+          const data: CharacterDetails = await res.json();
+          setDetailsCharacter(data);
+        }
+      } finally {
+        if (!canceled) setLoadingDetails(false);
       }
     };
 
@@ -106,12 +121,16 @@ export default function HomeClient({
 
       <div className='pt-20 mb-10 flex gap-6 p-4 min-h-screen'>
         <div className={detailsId ? 'w-2/3' : 'w-full'}>
-          <CardList
-            items={characters}
-            selectedItems={selectedItems}
-            onCardClick={setDetailsId}
-            onSelectItem={handleSelectItem}
-          />
+          {loadingPage ? (
+            <Spinner />
+          ) : (
+            <CardList
+              items={currentCharacters}
+              selectedItems={selectedItems}
+              onCardClick={setDetailsId}
+              onSelectItem={handleSelectItem}
+            />
+          )}
 
           {characters.length > 0 && (
             <div className='flex justify-center gap-2 mt-6 items-center'>
@@ -157,7 +176,14 @@ export default function HomeClient({
 
         {detailsId && detailsCharacter && (
           <aside className='w-1/3 p-4'>
-            <DetailsClient character={detailsCharacter} onClose={handleClose} />
+            {loadingDetails ? (
+              <Spinner />
+            ) : detailsCharacter ? (
+              <DetailsClient
+                character={detailsCharacter}
+                onClose={handleClose}
+              />
+            ) : null}
           </aside>
         )}
 

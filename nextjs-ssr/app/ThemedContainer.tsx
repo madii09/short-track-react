@@ -16,8 +16,8 @@ export default function ThemedContainer({ children }: ThemedContainerProps) {
         flex flex-col min-h-screen
         ${
           theme === 'dark'
-            ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-100'
-            : 'bg-gradient-to-br from-gray-50 via-white to-gray-100 text-gray-900'
+            ? 'bg-linear-to-br from-gray-900 via-gray-800 to-black text-gray-100'
+            : 'bg-linear-to-br from-gray-50 via-white to-gray-100 text-gray-900'
         }
       `}
     >

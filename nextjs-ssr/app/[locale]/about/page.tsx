@@ -1,9 +1,14 @@
-import Link from 'next/link';
+'use client';
 
-export default function About({ params }: { params: { locale: string } }) {
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+
+export default function About() {
+  const t = useTranslations();
+
   return (
     <div className='p-8 max-w-2xl mx-auto min-h-screen'>
-      <h1 className='text-3xl font-bold mb-4'>About</h1>
+      <h1 className='text-3xl font-bold mb-4'>{t('about.title')}</h1>
 
       <p className='mb-2'>
         Author: <strong>Madina Mamatmuradova</strong>
@@ -22,10 +27,10 @@ export default function About({ params }: { params: { locale: string } }) {
       </p>
 
       <Link
-        href={`/`}
+        href='/'
         className='inline-block mt-4 px-4 py-2 bg-cyan-600 text-white rounded hover:bg-gray-600 transition'
       >
-        Back to Home
+        {t('notFound.home')}
       </Link>
     </div>
   );

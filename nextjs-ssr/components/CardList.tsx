@@ -1,7 +1,7 @@
 'use client';
 
-import { useThemeClasses } from '../utils/theme';
-import type { CharacterItem } from '../types/types';
+import { useThemeClasses } from '@/utils/theme';
+import type { CharacterItem } from '@/types/types';
 import Image from 'next/image';
 
 interface Props {

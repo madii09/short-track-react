@@ -6,7 +6,8 @@
   "searchBar": {
     "placeholder": "Search characters...",
     "noResults": "No characters found",
-    "about": "About"
+    "about": "About",
+    "searchButton": "Search"
   },
   "details": {
     "close": "Close",
@@ -21,5 +22,9 @@
     "title": "Page Not Found",
     "description": "Sorry, the page you are looking for does not exist.",
     "home": "Go back home"
+  },
+  "pagination": {
+    "page": "Page",
+    "refresh": "Refresh"
   }
 }

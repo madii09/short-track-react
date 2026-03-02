@@ -1,7 +1,9 @@
 'use client';
+
 import SearchBar from './SearchBar';
 import { useTheme } from '../context/ThemeContext';
-import { useLocale } from '../context/LocaleContext';
+import { useRouter } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
 
 interface HeaderProps {
   searchTerm: string;
@@ -15,7 +17,22 @@ export default function Header({
   onSearch,
 }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
-  const { locale, setLocale } = useLocale();
+
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const segments = pathname?.split('/');
+  const currentLocale = (
+    segments && ['en', 'ru'].includes(segments[1]) ? segments[1] : 'en'
+  ) as 'en' | 'ru';
+
+  const handleLocaleChange = (newLocale: 'en' | 'ru') => {
+    if (!pathname) return;
+
+    const segments = pathname.split('/');
+    const pathWithoutLocale = '/' + segments.slice(2).join('/');
+    router.replace(pathWithoutLocale || '/', { locale: newLocale });
+  };
 
   return (
     <header
@@ -46,8 +63,8 @@ export default function Header({
         </button>
 
         <select
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as 'en' | 'ru')}
+          value={currentLocale}
+          onChange={(e) => handleLocaleChange(e.target.value as 'en' | 'ru')}
           className='ml-4 px-2 py-1 rounded border border-gray-300 bg-white dark:bg-gray-700 dark:text-gray-100'
         >
           <option value='en'>EN</option>
