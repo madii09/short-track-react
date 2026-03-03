@@ -1,68 +1,90 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CardList } from './CardList';
-import DetailsClient from './DetailsClient';
-import type { CharacterItem } from '../types/types';
+import DetailsClient from '../components/Details';
+import type { CharacterItem, CharacterDetails } from '../types/types';
 import Header from './Header';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { useThemeClasses } from '@/utils/theme';
 import SelectedItemsFlyout from './SelectedItemsFlyout';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { addItem, removeItem } from '@/redux/selectedItems';
 import Spinner from './Spinner';
-import {
-  useGetCharactersQuery,
-  useGetCharacterByIdQuery,
-} from '@/redux/services/charactersApi';
+import { getCharacters, getCharacterById } from '@/app/lib/characters';
 
-export default function HomeClient() {
+interface HomeClientProps {
+  initialData: { items: CharacterItem[]; totalPages: number };
+  initialSearch: string;
+  initialPage: number;
+}
+
+export default function HomeClient({
+  initialData,
+  initialSearch,
+  initialPage,
+}: HomeClientProps) {
   const dispatch = useDispatch();
   const selectedItems = useSelector(
     (state: RootState) => state.selectedItems.items,
   );
   const classes = useThemeClasses();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const initialSearch = searchParams.get('search') ?? '';
-  const initialPage = Number(searchParams.get('page') ?? 1);
 
   const [detailsId, setDetailsId] = useState<number | null>(null);
+  const [detailsCharacter, setDetailsCharacter] =
+    useState<CharacterDetails | null>(null);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [activeSearch, setActiveSearch] = useState(initialSearch);
   const [currentPage, setCurrentPage] = useState(initialPage);
-
-  const { data, isLoading, isFetching, refetch } = useGetCharactersQuery(
-    { search: activeSearch, page: currentPage },
-    { refetchOnMountOrArgChange: false },
+  const [characters, setCharacters] = useState<CharacterItem[]>(
+    initialData.items,
   );
+  const [totalPages, setTotalPages] = useState(initialData.totalPages);
+  const [loading, setLoading] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
-  const { data: detailsCharacter, isLoading: loadingDetails } =
-    useGetCharacterByIdQuery(detailsId?.toString() ?? '', { skip: !detailsId });
+  const fetchCharacters = async (search: string, page: number) => {
+    setLoading(true);
+    try {
+      const data = await getCharacters(search, page);
+      setCharacters(data.items);
+      setTotalPages(data.totalPages);
 
-  const totalPages = data?.totalPages ?? 1;
-  const characters = data?.items ?? [];
+      const url = new URL(window.location.href);
+      url.searchParams.set('search', search);
+      url.searchParams.set('page', String(page));
+      window.history.replaceState(null, '', url.toString());
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const getVisiblePages = () => {
-    const pages: number[] = [];
-    let start = Math.max(1, currentPage - 2);
-    const end = Math.min(totalPages, start + 4);
-    if (end - start < 4) start = Math.max(1, end - 4);
-    for (let i = start; i <= end; i++) pages.push(i);
-    return pages;
+  const fetchCharacterDetails = async (id: number) => {
+    setLoadingDetails(true);
+    try {
+      const data = await getCharacterById(id);
+      setDetailsCharacter(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingDetails(false);
+    }
   };
 
   const handleSearch = () => {
     if (searchTerm === activeSearch) return;
     setActiveSearch(searchTerm);
     setCurrentPage(1);
-    router.push(`/?search=${searchTerm}&page=1`);
+    fetchCharacters(searchTerm, 1);
   };
 
-  const handlePageChange = (newPage: number) => {
-    setCurrentPage(newPage);
+  const handlePageChange = async (page: number) => {
+    const scrollPos = window.scrollY;
+    setCurrentPage(page);
+    await fetchCharacters(activeSearch, page);
+    window.scrollTo(0, scrollPos);
   };
 
   const handleSelectItem = (item: CharacterItem) => {
@@ -73,6 +95,20 @@ export default function HomeClient() {
 
   const handleClose = () => setDetailsId(null);
 
+  useEffect(() => {
+    if (detailsId !== null) fetchCharacterDetails(detailsId);
+    else setDetailsCharacter(null);
+  }, [detailsId]);
+
+  const getVisiblePages = () => {
+    const pages: number[] = [];
+    let start = Math.max(1, currentPage - 2);
+    const end = Math.min(totalPages, start + 4);
+    if (end - start < 4) start = Math.max(1, end - 4);
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  };
+
   return (
     <>
       <Header
@@ -81,20 +117,17 @@ export default function HomeClient() {
         onSearch={handleSearch}
       />
 
-      <div className='pt-20 mb-10 flex gap-6 p-4 min-h-screen'>
+      <div className='pt-20 mb-10 flex gap-6 p-4 min-h-screen overflow-auto'>
         <div className={detailsId ? 'w-2/3' : 'w-full'}>
-          {isLoading ? (
+          {loading ? (
             <Spinner />
           ) : (
-            <>
-              {isFetching && <Spinner />}
-              <CardList
-                items={characters}
-                selectedItems={selectedItems}
-                onCardClick={setDetailsId}
-                onSelectItem={handleSelectItem}
-              />
-            </>
+            <CardList
+              items={characters}
+              selectedItems={selectedItems}
+              onCardClick={setDetailsId}
+              onSelectItem={handleSelectItem}
+            />
           )}
 
           {characters.length > 0 && (
@@ -130,7 +163,7 @@ export default function HomeClient() {
               </button>
 
               <button
-                onClick={() => refetch()}
+                onClick={() => fetchCharacters(activeSearch, currentPage)}
                 className='ml-4 px-4 py-2 bg-cyan-600 text-white rounded-lg cursor-pointer'
               >
                 Refresh
@@ -140,7 +173,7 @@ export default function HomeClient() {
         </div>
 
         {detailsId && (
-          <aside className='w-1/3 p-4'>
+          <aside className='w-1/3 p-3'>
             {loadingDetails ? (
               <Spinner />
             ) : detailsCharacter ? (

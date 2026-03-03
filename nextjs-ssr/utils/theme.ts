@@ -14,7 +14,7 @@ export function useThemeClasses() {
     },
     header: {
       bg: theme === 'dark' ? 'bg-gray-900/90' : 'bg-white/90',
-      button: theme === 'dark' ? 'bg-gray-700 text-gray-100 hover:bg-gray-600' : 'bg-gray-200 text-gray-900 hover:bg-gray-300',
+      button: theme === 'dark' ? 'bg-gray-800 text-gray-100 hover:bg-gray-700' : 'bg-gray-300 text-gray-900 hover:bg-gray-300',
     },
     mainBg: theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50',
     text: {

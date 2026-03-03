@@ -2,8 +2,8 @@
 
 import SearchBar from './SearchBar';
 import { useTheme } from '../context/ThemeContext';
-import { useRouter } from '@/i18n/navigation';
-import { usePathname } from '@/i18n/navigation';
+import { useRouter, usePathname } from '@/i18n/navigation';
+import { useThemeClasses } from '@/utils/theme';
 
 interface HeaderProps {
   searchTerm: string;
@@ -17,21 +17,19 @@ export default function Header({
   onSearch,
 }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
-
+  const classes = useThemeClasses();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() || '/';
 
-  const segments = pathname?.split('/');
-  const currentLocale = (
-    segments && ['en', 'ru'].includes(segments[1]) ? segments[1] : 'en'
-  ) as 'en' | 'ru';
+  const segments = pathname.replace(/^\/|\/$/g, '').split('/');
+  const currentLocale: 'en' | 'ru' = ['en', 'ru'].includes(segments[0])
+    ? (segments[0] as 'en' | 'ru')
+    : 'en';
 
   const handleLocaleChange = (newLocale: 'en' | 'ru') => {
     if (!pathname) return;
 
-    const segments = pathname.split('/');
-    const pathWithoutLocale = '/' + segments.slice(2).join('/');
-    router.replace(pathWithoutLocale || '/', { locale: newLocale });
+    router.replace(pathname, { locale: newLocale });
   };
 
   return (
@@ -50,26 +48,23 @@ export default function Header({
 
         <button
           onClick={toggleTheme}
-          className={`
-            px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer
-            ${
-              theme === 'dark'
-                ? 'bg-gray-800 text-gray-100 hover:bg-gray-600'
-                : 'bg-gray-100 text-gray-900 hover:bg-gray-300'
-            }
-          `}
+          className={`px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${classes.header.button}`}
         >
-          {theme === 'dark' ? '🌙' : '☀️'}
+          {classes.header.button.includes('text-gray-100') ? '🌙' : '☀️'}
         </button>
 
-        <select
-          value={currentLocale}
-          onChange={(e) => handleLocaleChange(e.target.value as 'en' | 'ru')}
-          className='ml-4 px-2 py-1 rounded border border-gray-300 bg-white dark:bg-gray-700 dark:text-gray-100'
-        >
-          <option value='en'>EN</option>
-          <option value='ru'>RU</option>
-        </select>
+        <div className='relative'>
+          <select
+            value={currentLocale}
+            onChange={(e) => handleLocaleChange(e.target.value as 'en' | 'ru')}
+            className={`appearance-none px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
+              classes.header.button
+            }`}
+          >
+            <option value='en'>EN</option>
+            <option value='ru'>RU</option>
+          </select>
+        </div>
       </div>
     </header>
   );
