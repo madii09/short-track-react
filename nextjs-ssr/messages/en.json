@@ -1,0 +1,30 @@
+{
+  "header": {
+    "title": "My Characters",
+    "language": "Language"
+  },
+  "searchBar": {
+    "placeholder": "Search characters...",
+    "noResults": "No characters found",
+    "about": "About",
+    "searchButton": "Search"
+  },
+  "details": {
+    "close": "Close",
+    "species": "Species",
+    "gender": "Gender"
+  },
+  "about": {
+    "title": "About This App",
+    "description": "This app shows a list of characters with details in an aside panel."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "description": "Sorry, the page you are looking for does not exist.",
+    "home": "Go back home"
+  },
+  "pagination": {
+    "page": "Page",
+    "refresh": "Refresh"
+  }
+}
